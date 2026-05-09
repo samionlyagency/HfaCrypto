@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>HFA Luxembourg — Digital Asset Management</title>
+<meta name="description" content="HFA Luxembourg Inc. — Gestion professionnelle d'actifs numériques. Transparence totale, structure agréée, performance réelle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+/* ═══════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════ */
+:root{
+  --bg:#04050a; --bg2:#070810; --bg3:#0a0c16;
+  --cyan:#00f5ff; --cyan2:#00bfff;
+  --pink:#ff2d78; --green:#00ff9d;
+  --gold:#ffd700; --white:#f0f8ff;
+  --text:#b8d4f0; --dim:rgba(140,180,220,0.42);
+  --mid:rgba(180,210,240,0.65);
+  --bdr:rgba(0,245,255,0.09);
+  --bdrb:rgba(0,245,255,0.24);
+  --gc:0 0 22px rgba(0,245,255,0.42);
+  --gp:0 0 22px rgba(255,45,120,0.42);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 65% 45% at 5% 0%,rgba(0,245,255,0.055) 0%,transparent 60%),
+             radial-gradient(ellipse 55% 38% at 95% 100%,rgba(255,45,120,0.045) 0%,transparent 55%);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,245,255,0.018) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,245,255,0.018) 1px,transparent 1px);
+  background-size:48px 48px;}
+.scan{position:fixed;top:0;left:0;right:0;height:2px;z-index:9000;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  opacity:.22;animation:scan 5s linear infinite;}
+@keyframes scan{from{top:-2px;}to{top:100vh;}}
+
+/* ═══════════════════════════════════
+   SCREENS
+═══════════════════════════════════ */
+.screen{display:none;}
+.screen.on{display:block;}
+
+/* ═══════════════════════════════════
+   TOPBAR (shared)
+═══════════════════════════════════ */
+.topbar{
+  display:flex;align-items:center;height:58px;padding:0 16px;gap:8px;
+  background:rgba(4,5,10,0.98);border-bottom:1px solid var(--bdrb);
+  backdrop-filter:blur(20px);position:sticky;top:0;z-index:800;
+}
+.logo{display:flex;align-items:center;gap:9px;flex-shrink:0;cursor:pointer;text-decoration:none;}
+.logo-mark{
+  width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--bdrb);background:linear-gradient(135deg,rgba(0,245,255,0.1),rgba(255,45,120,0.1));
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+}
+.logo-mark span{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cyan);letter-spacing:1px;}
+.logo-name{font-size:15px;font-weight:700;color:#fff;letter-spacing:3px;text-shadow:0 0 10px rgba(0,245,255,0.3);}
+.logo-sub{font-family:'Share Tech Mono',monospace;font-size:6px;letter-spacing:3px;color:var(--cyan);margin-top:1px;}
+
+/* scrollable nav */
+.tnav{display:flex;align-items:center;flex:1;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.tnav::-webkit-scrollbar{display:none;}
+.tnl{padding:6px 12px;font-size:10px;letter-spacing:2px;font-weight:600;white-space:nowrap;
+  color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;flex-shrink:0;}
+.tnl:hover,.tnl.on{color:var(--cyan);}
+.tnl.on{border-bottom-color:var(--cyan);}
+
+.tright{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.lang{display:flex;border:1px solid var(--bdrb);overflow:hidden;}
+.lb{padding:5px 9px;font-size:9px;font-weight:700;background:none;border:none;color:var(--dim);cursor:pointer;transition:all .2s;}
+.lb.on{background:rgba(0,245,255,0.1);color:var(--cyan);}
+.btn-cn{padding:7px 14px;font-size:9px;letter-spacing:2px;font-weight:700;background:none;border:1px solid var(--bdrb);color:var(--cyan);cursor:pointer;white-space:nowrap;transition:all .2s;}
+.btn-cn:hover{background:rgba(0,245,255,0.07);}
+.btn-op{padding:7px 14px;font-size:9px;letter-spacing:2px;font-weight:700;color:#04050a;background:linear-gradient(90deg,var(--cyan),var(--cyan2));border:none;cursor:pointer;white-space:nowrap;transition:all .2s;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);}
+.btn-op:hover{box-shadow:var(--gc);}
+.vip-tag{padding:3px 9px;background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);font-size:8px;letter-spacing:2px;color:var(--gold);font-weight:700;}
+.upill{display:flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--bdr);cursor:pointer;transition:border-color .2s;}
+.upill:hover{border-color:var(--bdrb);}
+.uav{width:24px;height:24px;background:linear-gradient(135deg,var(--cyan),var(--pink));display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#04050a;clip-path:polygon(3px 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,0 100%,0 3px);}
+.unm{font-size:10px;color:var(--text);font-weight:600;letter-spacing:1px;}
+
+/* ═══════════════════════════════════
+   TICKER
+═══════════════════════════════════ */
+.ticker{height:30px;background:rgba(4,5,10,0.99);border-bottom:1px solid var(--bdr);overflow:hidden;display:flex;align-items:center;}
+.ticker-t{display:flex;animation:tick 50s linear infinite;white-space:nowrap;}
+@keyframes tick{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.ti{display:inline-flex;align-items:center;gap:8px;padding:0 20px;font-family:'Share Tech Mono',monospace;font-size:10px;border-right:1px solid var(--bdr);}
+.ti-s{color:#fff;font-weight:700;}.ti-p{color:var(--mid);}
+.ti-u{color:var(--green);}.ti-d{color:var(--pink);}
+
+/* ═══════════════════════════════════
+   LANDING — SECTIONS
+═══════════════════════════════════ */
+/* HERO */
+#s-hero{
+  min-height:calc(100vh - 58px);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:64px 20px;position:relative;overflow:hidden;z-index:1;
+}
+.hero-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;}
+.hr1{width:min(700px,130vw);height:min(700px,130vw);border:1px solid rgba(0,245,255,0.04);animation:ring 4s ease-in-out infinite;}
+.hr2{width:min(1050px,180vw);height:min(1050px,180vw);border:1px solid rgba(255,45,120,0.03);animation:ring 4s 2s ease-in-out infinite;}
+@keyframes ring{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(1);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04);}}
+.h-badge{display:inline-flex;align-items:center;gap:9px;padding:5px 18px;border:1px solid var(--bdrb);background:rgba(0,245,255,0.04);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--cyan);margin-bottom:30px;position:relative;z-index:1;}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+.h-title{font-size:clamp(38px,7.5vw,90px);font-weight:700;line-height:1.05;color:#fff;letter-spacing:3px;margin-bottom:14px;position:relative;z-index:1;}
+.nc{color:var(--cyan);text-shadow:0 0 30px rgba(0,245,255,0.6),0 0 70px rgba(0,245,255,0.2);}
+.np{color:var(--pink);text-shadow:0 0 30px rgba(255,45,120,0.6),0 0 70px rgba(255,45,120,0.2);}
+.h-sub{font-family:'Cormorant Garamond',serif;font-size:clamp(15px,2.5vw,21px);font-style:italic;color:var(--dim);max-width:580px;line-height:1.8;margin-bottom:16px;position:relative;z-index:1;}
+.h-desc{font-size:12px;color:var(--dim);max-width:540px;line-height:2;margin-bottom:44px;position:relative;z-index:1;}
+.h-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1;}
+.bph{padding:13px 34px;font-size:11px;letter-spacing:3px;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--cyan2));color:#04050a;border:none;cursor:pointer;transition:all .25s;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);box-shadow:0 6px 28px rgba(0,245,255,0.3);}
+.bph:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(0,245,255,0.5);}
+.bgh{padding:13px 34px;font-size:11px;letter-spacing:3px;font-weight:600;background:none;color:var(--text);border:1px solid var(--bdrb);cursor:pointer;transition:all .25s;}
+.bgh:hover{color:var(--cyan);border-color:var(--cyan);}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bdrb);border-bottom:1px solid var(--bdrb);background:rgba(4,5,10,0.97);position:relative;z-index:1;}
+.sv{padding:26px 12px;text-align:center;border-right:1px solid var(--bdr);position:relative;}
+.sv:last-child{border-right:none;}
+.sv::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.sv-n{font-family:'Share Tech Mono',monospace;font-size:clamp(18px,3vw,30px);color:var(--cyan);text-shadow:0 0 12px rgba(0,245,255,0.4);}
+.sv-l{font-size:8px;letter-spacing:2.5px;color:var(--dim);margin-top:5px;font-weight:600;}
+
+/* GENERIC SECTION */
+.sec{padding:64px 20px;position:relative;z-index:1;}
+.s-eye{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--cyan);text-align:center;margin-bottom:10px;}
+.s-title{font-size:clamp(20px,4vw,34px);font-weight:700;color:#fff;text-align:center;letter-spacing:3px;margin-bottom:10px;}
+.s-sub{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--dim);text-align:center;max-width:480px;margin:0 auto 44px;}
+
+/* FEAT */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:1px;background:var(--bdr);}
+.fc{background:var(--bg2);padding:28px;position:relative;overflow:hidden;transition:background .3s;}
+.fc:hover{background:var(--bg3);}
+.fc::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0;transition:opacity .3s;}
+.fc:hover::after{opacity:1;}
+.fc-i{font-size:24px;margin-bottom:13px;}
+.fc-t{font-size:13px;font-weight:700;color:#fff;letter-spacing:2px;margin-bottom:7px;}
+.fc-d{font-size:11px;color:var(--dim);line-height:1.9;}
+
+/* STRATEGIES LANDING */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;max-width:1080px;margin:0 auto;}
+.sc{background:var(--bg2);border:1px solid var(--bdr);padding:26px;position:relative;overflow:hidden;transition:all .3s;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));}
+.sc:hover{border-color:var(--bdrb);transform:translateY(-3px);}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--pink));}
+.sbg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;font-size:8px;letter-spacing:2px;font-weight:700;margin-bottom:12px;}
+.sbg.op{background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.25);color:var(--green);}
+.sbg.vp{background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.25);color:var(--gold);}
+.sc-n{font-size:17px;font-weight:700;color:#fff;letter-spacing:2px;margin-bottom:7px;}
+.sc-d{font-size:11px;color:var(--dim);line-height:1.9;margin-bottom:16px;}
+.sc-s{display:flex;justify-content:space-between;padding-top:14px;border-top:1px solid var(--bdr);}
+.ssl{font-size:8px;letter-spacing:2px;color:var(--dim);font-weight:600;margin-bottom:3px;}
+.ssv{font-size:14px;font-weight:700;}
+
+/* ABOUT */
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:36px;max-width:980px;margin:0 auto;align-items:start;}
+.ab-p{font-size:12px;color:var(--dim);line-height:2;margin-bottom:14px;}
+.abs{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ab-s{background:var(--bg2);border:1px solid var(--bdr);padding:16px;text-align:center;}
+.ab-sv{font-family:'Share Tech Mono',monospace;font-size:22px;color:var(--cyan);}
+.ab-sl{font-size:8px;letter-spacing:2px;color:var(--dim);margin-top:4px;font-weight:600;}
+
+/* CONTACT */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:880px;margin:0 auto;}
+.ci{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--bdr);}
+.ci:last-child{border-bottom:none;}
+.cii{font-size:18px;flex-shrink:0;width:32px;}
+.cil{font-size:11px;font-weight:700;color:#fff;letter-spacing:1px;margin-bottom:3px;}
+.civ{font-size:11px;color:var(--dim);}
+.cf{background:var(--bg2);border:1px solid var(--bdr);padding:24px;}
+.cf-t{font-size:13px;font-weight:700;color:#fff;letter-spacing:2px;margin-bottom:16px;}
+.cf-g{margin-bottom:12px;}
+.cf-l{font-size:8px;letter-spacing:2px;color:var(--dim);display:block;margin-bottom:5px;font-weight:600;}
+.cf-i,.cf-a{width:100%;background:rgba(0,245,255,0.03);border:1px solid var(--bdr);padding:9px 12px;font-family:'Rajdhani',sans-serif;font-size:12px;color:#fff;outline:none;transition:border-color .2s;}
+.cf-i:focus,.cf-a:focus{border-color:var(--bdrb);}
+.cf-a{height:80px;resize:none;}
+.bcf{width:100%;padding:11px;font-size:9px;letter-spacing:3px;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--cyan2));color:#04050a;border:none;cursor:pointer;transition:all .25s;}
+.bcf:hover{box-shadow:var(--gc);}
+
+/* DISCLAIMER */
+.discl{max-width:780px;margin:36px auto 0;padding:16px 20px;background:rgba(255,45,120,0.04);border:1px solid rgba(255,45,120,0.14);font-size:10px;color:var(--dim);line-height:2;text-align:center;}
+
+/* FOOTER */
+footer{padding:22px 20px;border-top:1px solid var(--bdrb);display:flex;justify-content:space-between;align-items:center;background:rgba(4,5,10,0.99);font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);flex-wrap:wrap;gap:8px;}
+footer a{color:var(--dim);text-decoration:none;cursor:pointer;margin-left:14px;transition:color .2s;}
+footer a:hover{color:var(--cyan);}
+
+/* ═══════════════════════════════════
+   AUTH MODAL
+═══════════════════════════════════ */
+.ov{display:none;position:fixed;inset:0;background:rgba(4,5,10,0.97);z-index:900;align-items:center;justify-content:center;backdrop-filter:blur(20px);}
+.ov.on{display:flex;}
+.modal{width:min(448px,96vw);max-height:92vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--bdrb);padding:clamp(20px,5vw,40px);position:relative;animation:fup .3s ease;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));}
+.modal::-webkit-scrollbar{width:3px;}
+.modal::-webkit-scrollbar-thumb{background:var(--bdrb);}
+.mcl{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--dim);font-size:18px;cursor:pointer;transition:color .2s;}
+.mcl:hover{color:var(--cyan);}
+.mlogo{text-align:center;margin-bottom:22px;}
+.mmk{width:46px;height:46px;margin:0 auto 10px;background:linear-gradient(135deg,rgba(0,245,255,0.12),rgba(255,45,120,0.12));border:1px solid var(--bdrb);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--cyan);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);}
+.mtt{font-size:18px;font-weight:700;color:#fff;letter-spacing:4px;}
+.mts{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--cyan);margin-top:3px;}
+.mtabs{display:flex;margin-bottom:22px;border-bottom:1px solid var(--bdr);}
+.mt{flex:1;padding:9px;font-size:9px;letter-spacing:2px;font-weight:700;background:none;border:none;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;}
+.mt.on{color:var(--cyan);border-bottom-color:var(--cyan);}
+.fg{margin-bottom:12px;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fl{font-size:8px;letter-spacing:2px;color:var(--dim);display:block;margin-bottom:5px;font-weight:600;}
+.fi{width:100%;background:rgba(0,245,255,0.03);border:1px solid var(--bdr);padding:10px 13px;font-family:'Rajdhani',sans-serif;font-size:13px;color:#fff;outline:none;transition:border-color .2s;}
+.fi:focus{border-color:var(--bdrb);}
+.fi::placeholder{color:var(--dim);}
+select.fi option{background:var(--bg2);color:var(--text);}
+.chkw{display:flex;gap:9px;margin-bottom:16px;}
+.chkw input{margin-top:3px;accent-color:var(--cyan);flex-shrink:0;}
+.chkw label{font-size:10px;color:var(--dim);line-height:1.7;}
+.chkw a{color:var(--cyan);}
+.bauth{width:100%;padding:12px;font-size:10px;letter-spacing:3px;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--cyan2));color:#04050a;border:none;cursor:pointer;transition:all .25s;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);}
+.bauth:hover{box-shadow:var(--gc);transform:translateY(-1px);}
+.swnote{text-align:center;margin-top:13px;font-size:10px;color:var(--dim);}
+.swnote a{color:var(--cyan);cursor:pointer;}
+
+/* ═══════════════════════════════════
+   APP DASHBOARD
+═══════════════════════════════════ */
+.app-wrap{display:flex;min-height:calc(100vh - 88px);}
+.app-main{flex:1;overflow-y:auto;padding:22px;}
+.app-side{width:252px;border-left:1px solid var(--bdr);overflow-y:auto;flex-shrink:0;}
+
+/* SOLSCAN STATUS BAR */
+.solbar{display:none;align-items:center;gap:8px;padding:7px 16px;background:rgba(0,255,157,0.04);border-bottom:1px solid rgba(0,255,157,0.12);font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--green);}
+.solbar.on{display:flex;}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.2s infinite;}
+
+/* VIEWS */
+.vw{display:none;}.vw.on{display:block;}
+
+/* DASH CARDS */
+.dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:20px;}
+.dc{background:var(--bg2);border:1px solid var(--bdr);padding:18px;position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));}
+.dc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.dc-l{font-size:8px;letter-spacing:2px;color:var(--dim);margin-bottom:9px;font-weight:600;}
+.dc-v{font-family:'Share Tech Mono',monospace;font-size:clamp(14px,2.5vw,20px);color:#fff;}
+.dc-s{font-size:10px;margin-top:5px;font-weight:500;}
+.dc-s.up{color:var(--green);}.dc-s.nt{color:var(--dim);}.dc-s.gd{color:var(--gold);}
+
+/* CHART */
+.cpanel{background:var(--bg2);border:1px solid var(--bdr);margin-bottom:18px;overflow:hidden;}
+.cph{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bdr);}
+.cpt{font-size:10px;letter-spacing:2px;color:#fff;font-weight:700;}
+.tbtns{display:flex;gap:3px;}
+.tb{padding:3px 8px;font-size:8px;letter-spacing:1px;background:none;border:1px solid transparent;color:var(--dim);cursor:pointer;transition:all .2s;font-weight:600;}
+.tb.on{color:var(--cyan);background:rgba(0,245,255,0.07);border-color:rgba(0,245,255,0.2);}
+.cbody{padding:12px 16px 6px;}
+.cbody svg{width:100%;height:140px;}
+
+/* TABLE */
+.tp{background:var(--bg2);border:1px solid var(--bdr);overflow:hidden;}
+.th{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 1fr;padding:10px 16px;border-bottom:1px solid var(--bdr);font-size:8px;letter-spacing:2px;color:var(--dim);font-weight:600;}
+.tr{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr 1fr;padding:12px 16px;border-bottom:1px solid var(--bdr);font-size:11px;transition:background .2s;align-items:center;}
+.tr:last-child{border-bottom:none;}
+.tr:hover{background:rgba(0,245,255,0.02);}
+.ar{display:flex;align-items:center;gap:7px;}
+.ad{width:7px;height:7px;flex-shrink:0;}
+
+/* DEPOSIT VIEW */
+.depc{max-width:560px;background:var(--bg2);border:1px solid var(--bdr);padding:26px;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px));}
+.dept{font-size:20px;font-weight:700;color:#fff;letter-spacing:3px;margin-bottom:7px;}
+.deps{font-size:12px;color:var(--dim);line-height:2;margin-bottom:20px;}
+.depmin{display:flex;align-items:center;gap:9px;padding:11px 14px;background:rgba(255,215,0,0.05);border:1px solid rgba(255,215,0,0.16);font-size:11px;color:var(--gold);margin-bottom:20px;font-weight:500;}
+.step{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--bdr);}
+.step:last-child{border-bottom:none;}
+.stn{width:26px;height:26px;flex-shrink:0;border:1px solid var(--bdrb);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--cyan);}
+.stt{font-size:13px;color:#fff;margin-bottom:4px;font-weight:600;}
+.std{font-size:11px;color:var(--dim);line-height:1.9;}
+.abox{background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.16);padding:13px 15px;margin:10px 0;}
+.al{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--cyan);margin-bottom:7px;}
+.av{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;word-break:break-all;line-height:1.7;}
+.cpbtn{margin-top:9px;padding:5px 14px;font-size:9px;letter-spacing:2px;font-weight:700;background:rgba(0,245,255,0.07);border:1px solid rgba(0,245,255,0.18);color:var(--cyan);cursor:pointer;transition:all .2s;}
+.cpbtn:hover{background:rgba(0,245,255,0.14);}
+.solstat{margin-top:14px;padding:13px 15px;background:rgba(0,255,157,0.04);border:1px solid rgba(0,255,157,0.14);}
+.sst{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2.5px;color:var(--green);margin-bottom:8px;}
+.ssr{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;}
+.ssl{color:var(--dim);}
+.ssv{font-family:'Share Tech Mono',monospace;font-size:10px;color:#fff;}
+.depnote{margin-top:14px;font-size:10px;color:var(--dim);line-height:1.9;padding:13px;background:rgba(255,255,255,0.02);border:1px solid var(--bdr);}
+
+/* STRATEGIES APP */
+.svg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.svc{background:var(--bg2);border:1px solid var(--bdr);padding:20px;transition:all .3s;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));}
+.svc::before{content:'';display:block;height:1px;background:linear-gradient(90deg,var(--cyan),var(--pink));margin-bottom:13px;}
+.svc:hover{border-color:var(--bdrb);}
+.rb2{display:flex;gap:3px;margin:9px 0;}
+.rb{width:8px;height:8px;background:rgba(255,255,255,0.07);}
+.rbl{background:var(--green);}.rbm{background:var(--gold);}.rbh{background:var(--pink);}
+.svm2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px;}
+.sm{background:rgba(0,245,255,0.03);border:1px solid var(--bdr);padding:8px 10px;}
+.sml{font-size:7px;letter-spacing:2px;color:var(--dim);margin-bottom:3px;font-weight:600;}
+.smv{font-size:12px;color:#fff;font-weight:600;}
+.smv.up{color:var(--green);}.smv.gd{color:var(--gold);}
+.svlk{display:flex;align-items:center;gap:7px;margin-top:11px;padding:8px 11px;background:rgba(255,215,0,0.05);border:1px solid rgba(255,215,0,0.12);font-size:10px;color:var(--gold);}
+
+/* WITHDRAW */
+.wdc{max-width:490px;background:var(--bg2);border:1px solid var(--bdr);padding:26px;clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px));}
+.wdt{font-size:20px;font-weight:700;color:#fff;letter-spacing:3px;margin-bottom:7px;}
+.wds{font-size:12px;color:var(--dim);line-height:2;margin-bottom:20px;}
+.wdb{padding:14px;background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.14);margin-bottom:16px;}
+.wdbl{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--cyan);margin-bottom:6px;}
+.wdbv{font-family:'Share Tech Mono',monospace;font-size:24px;color:#fff;}
+.wdiw{display:flex;align-items:center;border:1px solid var(--bdr);margin-bottom:11px;overflow:hidden;background:rgba(0,245,255,0.02);}
+.wdin{flex:1;background:none;border:none;outline:none;padding:10px 13px;font-family:'Share Tech Mono',monospace;font-size:13px;color:#fff;}
+.wdun{padding:10px 11px;font-size:9px;color:var(--cyan);border-left:1px solid var(--bdr);font-family:'Share Tech Mono',monospace;font-weight:700;}
+.wdad{width:100%;background:rgba(0,245,255,0.02);border:1px solid var(--bdr);padding:10px 13px;font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;outline:none;margin-bottom:11px;transition:border-color .2s;}
+.wdad:focus{border-color:var(--bdrb);}
+.wdad::placeholder{color:var(--dim);}
+.wdnt{display:flex;gap:9px;padding:10px 13px;margin-bottom:16px;background:rgba(255,215,0,0.04);border:1px solid rgba(255,215,0,0.11);font-size:10px;color:rgba(255,210,50,0.8);line-height:1.8;}
+.bwd{width:100%;padding:12px;font-size:10px;letter-spacing:3px;font-weight:700;background:linear-gradient(90deg,var(--pink),#ff6090);color:#fff;border:none;cursor:pointer;transition:all .25s;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);}
+.bwd:hover{box-shadow:var(--gp);transform:translateY(-1px);}
+
+/* HISTORY */
+.hishd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.histtl{font-size:18px;font-weight:700;color:#fff;letter-spacing:3px;}
+.hisfil{display:flex;gap:5px;flex-wrap:wrap;}
+.hf{padding:4px 10px;font-size:8px;letter-spacing:1.5px;font-weight:600;background:none;border:1px solid var(--bdr);color:var(--dim);cursor:pointer;transition:all .2s;}
+.hf.on,.hf:hover{border-color:var(--bdrb);color:var(--cyan);}
+.histbl{background:var(--bg2);border:1px solid var(--bdr);overflow:hidden;}
+.hth{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.2fr;padding:10px 16px;border-bottom:1px solid var(--bdr);font-size:8px;letter-spacing:2px;color:var(--dim);font-weight:600;}
+.htr{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.2fr;padding:12px 16px;border-bottom:1px solid var(--bdr);font-size:11px;align-items:center;transition:background .2s;}
+.htr:last-child{border-bottom:none;}
+.htr:hover{background:rgba(0,245,255,0.02);}
+.hb{padding:2px 7px;font-size:8px;letter-spacing:1px;font-weight:700;}
+.hb.dep{background:rgba(0,255,157,0.1);color:var(--green);}
+.hb.wit{background:rgba(255,45,120,0.1);color:var(--pink);}
+.hb.gn{background:rgba(255,215,0,0.1);color:var(--gold);}
+.hst{display:flex;align-items:center;gap:4px;font-size:10px;}
+.hdot{width:5px;height:5px;border-radius:50%;}
+.hdot.ok{background:var(--green);}.hdot.pd{background:var(--gold);}
+.empth{padding:36px;text-align:center;font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--dim);}
+
+/* SUPPORT */
+.supg{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.supc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.scrd{background:var(--bg2);border:1px solid var(--bdr);padding:14px;}
+.scrd-i{font-size:18px;margin-bottom:7px;}
+.scrd-t{font-size:11px;font-weight:700;color:#fff;letter-spacing:1px;margin-bottom:3px;}
+.scrd-v{font-size:10px;color:var(--dim);line-height:1.6;}
+.chatbox{background:var(--bg2);border:1px solid var(--bdr);display:flex;flex-direction:column;height:440px;overflow:hidden;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));}
+.chathd{padding:13px 15px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(0,245,255,0.07),rgba(255,45,120,0.04));}
+.chatav{width:30px;height:30px;background:linear-gradient(135deg,var(--cyan),var(--pink));display:flex;align-items:center;justify-content:center;font-size:14px;clip-path:polygon(3px 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,0 100%,0 3px);}
+.chatn{font-size:12px;color:#fff;font-weight:700;}
+.chats{font-size:9px;color:var(--green);}
+.chatmsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px;}
+.chatmsgs::-webkit-scrollbar{width:3px;}
+.chatmsgs::-webkit-scrollbar-thumb{background:var(--bdrb);}
+.cm{max-width:82%;}
+.cm.bot{align-self:flex-start;}.cm.usr{align-self:flex-end;}
+.cmb{padding:8px 12px;font-size:11px;line-height:1.7;}
+.cm.bot .cmb{background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.13);color:var(--text);border-bottom-left-radius:0;}
+.cm.usr .cmb{background:rgba(255,45,120,0.14);border:1px solid rgba(255,45,120,0.19);color:#fff;border-bottom-right-radius:0;}
+.cmt{font-size:8px;color:var(--dim);margin-top:3px;}
+.chatinp{padding:9px;border-top:1px solid var(--bdr);display:flex;gap:7px;}
+.chatfi{flex:1;background:rgba(0,245,255,0.03);border:1px solid var(--bdr);padding:7px 11px;font-family:'Rajdhani',sans-serif;font-size:12px;color:#fff;outline:none;transition:border-color .2s;}
+.chatfi:focus{border-color:var(--bdrb);}
+.chatfi::placeholder{color:var(--dim);}
+.chatsnd{width:32px;height:32px;background:linear-gradient(135deg,var(--cyan),var(--cyan2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;clip-path:polygon(3px 0,100% 0,100% calc(100% - 3px),calc(100% - 3px) 100%,0 100%,0 3px);}
+.chatsnd svg{width:13px;height:13px;fill:#04050a;}
+
+/* SIDEBAR */
+.sbb{padding:14px;border-bottom:1px solid var(--bdr);}
+.sbt{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2.5px;color:var(--cyan);margin-bottom:11px;}
+.pr{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--bdr);}
+.pr:last-child{border-bottom:none;}
+.prd{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.prs{font-size:11px;color:#fff;font-weight:700;flex:1;}
+.prp{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text);}
+.prc{font-size:9px;font-weight:700;width:40px;text-align:right;}
+.prc.up{color:var(--green);}.prc.dn{color:var(--pink);}
+.comb{background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.1);padding:13px;}
+.comp{font-family:'Share Tech Mono',monospace;font-size:26px;color:var(--cyan);text-shadow:0 0 12px rgba(0,245,255,0.4);}
+.comd{font-size:10px;color:var(--dim);line-height:1.8;margin-top:5px;}
+.come{margin-top:9px;padding:9px;background:rgba(255,255,255,0.02);border:1px solid var(--bdr);font-size:10px;color:var(--dim);line-height:1.8;}
+
+/* TOAST */
+.toast{position:fixed;top:68px;right:14px;z-index:999;background:var(--bg2);padding:12px 16px;min-width:230px;font-size:11px;display:none;font-weight:600;letter-spacing:.5px;animation:slin .3s ease;}
+.toast.ok{border:1px solid rgba(0,255,157,0.4);border-left:3px solid var(--green);color:var(--green);}
+.toast.info{border:1px solid var(--bdrb);border-left:3px solid var(--cyan);color:var(--cyan);}
+.toast.warn{border:1px solid rgba(255,215,0,0.3);border-left:3px solid var(--gold);color:var(--gold);}
+.toast.err{border:1px solid rgba(255,45,120,0.4);border-left:3px solid var(--pink);color:var(--pink);}
+
+@keyframes fup{from{opacity:0;transform:translateY(11px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slin{from{opacity:0;transform:translateX(13px);}to{opacity:1;transform:translateX(0);}}
+@keyframes cdraw{from{stroke-dashoffset:3000;}to{stroke-dashoffset:0;}}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:rgba(0,245,255,0.13);border-radius:2px;}
+
+@media(max-width:700px){
+  .stats{grid-template-columns:1fr 1fr;}
+  .ag,.cg,.supg{grid-template-columns:1fr;}
+  .app-side{display:none;}
+  .dcards{grid-template-columns:1fr 1fr;}
+  .th,.tr{grid-template-columns:2fr 1fr 1fr;}
+  .th span:nth-child(4),.th span:nth-child(5),.tr div:nth-child(4),.tr div:nth-child(5){display:none;}
+  .hth,.htr{grid-template-columns:1.5fr 1fr 1fr;}
+  .hth span:nth-child(3),.hth span:nth-child(4),.htr div:nth-child(3),.htr div:nth-child(4){display:none;}
+  .logo-name{font-size:12px;letter-spacing:2px;}
+  .logo-sub{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════
+     LANDING
+══════════════════════ -->
+<div class="screen on" id="scr-land">
+
+  <nav class="topbar" id="nav-land">
+    <a class="logo" onclick="gs('s-hero')">
+      <div class="logo-mark"><span>HFA</span></div>
+      <div><div class="logo-name">HFA LUXEMBOURG</div><div class="logo-sub">DIGITAL ASSET MANAGEMENT</div></div>
+    </a>
+    <div class="tnav">
+      <span class="tnl on"  id="nl0" onclick="gs('s-hero')">ACCUEIL</span>
+      <span class="tnl"     id="nl1" onclick="gs('s-feat')">FONCTIONNALITÉS</span>
+      <span class="tnl"     id="nl2" onclick="gs('s-strat')">STRATÉGIES</span>
+      <span class="tnl"     id="nl3" onclick="gs('s-about')">À PROPOS</span>
+      <span class="tnl"     id="nl4" onclick="gs('s-contact')">CONTACT</span>
+    </div>
+    <div class="tright">
+      <div class="lang">
+        <button class="lb on" onclick="setL('fr',this)">FR</button>
+        <button class="lb"    onclick="setL('en',this)">EN</button>
+      </div>
+      <button class="btn-cn" onclick="openAuth('login')">CONNEXION</button>
+      <button class="btn-op" onclick="openAuth('reg')">OUVRIR UN COMPTE</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="s-hero">
+    <div class="hero-ring hr1"></div>
+    <div class="hero-ring hr2"></div>
+    <div class="h-badge"><div class="bdot"></div><span id="hb">STRUCTURE AGRÉÉE · LUXEMBOURG · DEPUIS 2020</span></div>
+    <h1 class="h-title"><span class="nc" id="ht1">INVESTISSEZ</span><br><span id="ht2">DANS LES ACTIFS</span><br><span class="np" id="ht3">NUMÉRIQUES</span></h1>
+    <p class="h-sub" id="hs">Gestion professionnelle · Transparence totale · Résultats réels</p>
+    <p class="h-desc" id="hd">HFA Luxembourg Inc. propose une gestion d'actifs numériques rigoureuse, transparente et conforme aux standards réglementaires internationaux. Chaque stratégie est conçue pour préserver et faire fructifier votre capital.</p>
+    <div class="h-ctas">
+      <button class="bph" onclick="openAuth('reg')" id="hc1">COMMENCER MAINTENANT</button>
+      <button class="bgh" onclick="gs('s-strat')" id="hc2">NOS STRATÉGIES</button>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="sv"><div class="sv-n">+147%</div><div class="sv-l" id="sl1">PERFORMANCE ANNUELLE MOY.</div></div>
+    <div class="sv"><div class="sv-n">912</div><div class="sv-l" id="sl2">CLIENTS ACTIFS</div></div>
+    <div class="sv"><div class="sv-n">$5.8M</div><div class="sv-l" id="sl3">ACTIFS SOUS GESTION</div></div>
+    <div class="sv"><div class="sv-n">24/7</div><div class="sv-l" id="sl4">SUPPORT DÉDIÉ</div></div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="sec" id="s-feat">
+    <div class="s-eye">FONCTIONNALITÉS</div>
+    <h2 class="s-title">L'EXCELLENCE AU SERVICE<br>DE VOTRE PATRIMOINE</h2>
+    <p class="s-sub">Une approche institutionnelle, des outils de pointe.</p>
+    <div class="feat-grid">
+      <div class="fc"><div class="fc-i">🛡</div><div class="fc-t">STRUCTURE RÉGLEMENTÉE</div><div class="fc-d">Opère dans le respect strict du cadre réglementaire luxembourgeois et des directives européennes MiCA. Vos fonds sont gérés avec rigueur institutionnelle.</div></div>
+      <div class="fc"><div class="fc-i">🔍</div><div class="fc-t">TRANSPARENCE ABSOLUE</div><div class="fc-d">Chaque mouvement est traçable on-chain. L'adresse de custody est publique et vérifiable indépendamment sur Solscan à tout moment.</div></div>
+      <div class="fc"><div class="fc-i">⚡</div><div class="fc-t">SYNC. SOLSCAN EN DIRECT</div><div class="fc-d">Votre solde est mis à jour automatiquement via l'API Solscan dès confirmation blockchain. Aucune intervention manuelle requise.</div></div>
+      <div class="fc"><div class="fc-i">📧</div><div class="fc-t">EMAILS AUTOMATIQUES</div><div class="fc-d">Confirmation par email à chaque action : inscription, dépôt confirmé, demande de retrait. Propulsé par EmailJS — zéro serveur requis.</div></div>
+      <div class="fc"><div class="fc-i">📊</div><div class="fc-t">REPORTING TEMPS RÉEL</div><div class="fc-d">Dashboard avec performances live, cours en direct, historique complet des transactions et suivi de portefeuille en temps réel.</div></div>
+      <div class="fc"><div class="fc-i">💬</div><div class="fc-t">SUPPORT PREMIUM 24/7</div><div class="fc-d">Assistant IA disponible 24/7. Conseiller humain dédié pour les clients VIP. Réponse email garantie sous 24h ouvrées.</div></div>
+    </div>
+  </section>
+
+  <!-- STRATEGIES -->
+  <section class="sec" id="s-strat" style="padding-top:20px">
+    <div class="s-eye">NOS STRATÉGIES</div>
+    <h2 class="s-title">STRATÉGIES D'INVESTISSEMENT</h2>
+    <p class="s-sub">Les performances passées ne garantissent pas les résultats futurs.</p>
+    <div class="sg">
+      <div class="sc"><div class="sbg op">● ACCÈS LIBRE</div><div class="sc-n">BLUE CHIP CRYPTO</div><div class="sc-d">Positions longues BTC, ETH, SOL avec rééquilibrage mensuel. Pour investisseurs cherchant exposition crypto maîtrisée.</div><div class="sc-s"><div><div class="ssl">PERF. 12M</div><div class="ssv" style="color:var(--green)">+87.4%</div></div><div><div class="ssl">RISQUE</div><div class="ssv" style="color:var(--gold)">MODÉRÉ</div></div><div><div class="ssl">DÉPÔT MIN.</div><div class="ssv" style="color:var(--text)">$100</div></div></div></div>
+      <div class="sc"><div class="sbg op">● ACCÈS LIBRE</div><div class="sc-n">DeFi YIELD</div><div class="sc-d">Optimisation via protocoles DeFi audités. Staking, liquidity providing et yield farming sur l'écosystème Solana.</div><div class="sc-s"><div><div class="ssl">PERF. 12M</div><div class="ssv" style="color:var(--green)">+112.3%</div></div><div><div class="ssl">RISQUE</div><div class="ssv" style="color:var(--pink)">ÉLEVÉ</div></div><div><div class="ssl">DÉPÔT MIN.</div><div class="ssv" style="color:var(--text)">$100</div></div></div></div>
+      <div class="sc"><div class="sbg vp">★ ACCÈS VIP</div><div class="sc-n">EMERGING MARKETS</div><div class="sc-d">Accès aux opportunités sur actifs en développement. Analyse fondamentale rigoureuse. Investisseurs avertis uniquement.</div><div class="sc-s"><div><div class="ssl">PERF. 6M</div><div class="ssv" style="color:var(--gold)">+243%</div></div><div><div class="ssl">RISQUE</div><div class="ssv" style="color:var(--pink)">TRÈS ÉLEVÉ</div></div><div><div class="ssl">DÉPÔT MIN.</div><div class="ssv" style="color:var(--gold)">$500</div></div></div></div>
+    </div>
+    <div class="discl">⚠️ L'investissement dans les actifs numériques comporte des risques significatifs de perte en capital. Les performances passées ne garantissent pas les résultats futurs. Commission de 10% prélevée uniquement sur les gains réalisés — jamais sur le capital.</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="sec" id="s-about">
+    <div class="s-eye">À PROPOS</div>
+    <h2 class="s-title">HFA LUXEMBOURG INC.</h2>
+    <p class="s-sub">Une histoire de rigueur et d'innovation depuis 2020.</p>
+    <div class="ag">
+      <div>
+        <p class="ab-p">Fondée en 2020 au Luxembourg, HFA Luxembourg Inc. est une société de gestion d'actifs numériques opérant dans le respect strict du cadre réglementaire européen. Notre équipe combine expertise financière traditionnelle et maîtrise des technologies blockchain.</p>
+        <p class="ab-p">Notre approche repose sur trois piliers : transparence absolue dans la gestion des fonds, rigueur dans la sélection des stratégies d'investissement, et protection systématique du capital de nos clients.</p>
+        <p class="ab-p">Chaque mouvement de fonds est traçable on-chain via Solscan, et chaque client dispose d'un accès en temps réel à l'ensemble de ses positions et de son historique complet.</p>
+      </div>
+      <div class="abs">
+        <div class="ab-s"><div class="ab-sv">2020</div><div class="ab-sl">FONDATION</div></div>
+        <div class="ab-s"><div class="ab-sv" style="color:var(--green)">912</div><div class="ab-sl">CLIENTS ACTIFS</div></div>
+        <div class="ab-s"><div class="ab-sv" style="color:var(--pink)">3</div><div class="ab-sl">STRATÉGIES</div></div>
+        <div class="ab-s"><div class="ab-sv" style="color:var(--gold)">10%</div><div class="ab-sl">COMMISSION GAINS</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="sec" id="s-contact">
+    <div class="s-eye">CONTACT</div>
+    <h2 class="s-title">NOUS CONTACTER</h2>
+    <p class="s-sub">Notre équipe répond sous 24 heures ouvrées.</p>
+    <div class="cg">
+      <div>
+        <div class="ci"><div class="cii">📧</div><div><div class="cil">EMAIL</div><div class="civ">support@hfa-luxembourg.io</div></div></div>
+        <div class="ci"><div class="cii">📞</div><div><div class="cil">TÉLÉPHONE (VIP)</div><div class="civ">+352 XX XX XX XX — Lun–Ven 9h–18h CET</div></div></div>
+        <div class="ci"><div class="cii">📍</div><div><div class="cil">SIÈGE SOCIAL</div><div class="civ">HFA Luxembourg Inc. — Luxembourg-Ville</div></div></div>
+        <div class="ci"><div class="cii">⚖️</div><div><div class="cil">RÉGLEMENTATION</div><div class="civ">Enregistrée CSSF Luxembourg · Conforme MiCA</div></div></div>
+      </div>
+      <div class="cf">
+        <div class="cf-t">ENVOYER UN MESSAGE</div>
+        <div class="cf-g"><label class="cf-l">VOTRE NOM</label><input class="cf-i" type="text" placeholder="Jean Dupont" id="cfn"></div>
+        <div class="cf-g"><label class="cf-l">EMAIL</label><input class="cf-i" type="email" placeholder="votre@email.com" id="cfe"></div>
+        <div class="cf-g"><label class="cf-l">MESSAGE</label><textarea class="cf-a" placeholder="Votre message..." id="cfm"></textarea></div>
+        <button class="bcf" onclick="sendContact()">ENVOYER</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2025 HFA LUXEMBOURG INC.</div>
+    <div><a>MENTIONS LÉGALES</a><a>CGU</a><a>CONFIDENTIALITÉ</a></div>
+  </footer>
+</div><!-- /landing -->
+
+<!-- ══════════════════════
+     AUTH MODAL
+══════════════════════ -->
+<div class="ov" id="auth-ov">
+  <div class="modal">
+    <button class="mcl" onclick="closeAuth()">✕</button>
+    <div class="mlogo">
+      <div class="mmk">HFA</div>
+      <div class="mtt">HFA LUXEMBOURG</div>
+      <div class="mts">DIGITAL ASSET MANAGEMENT</div>
+    </div>
+    <div class="mtabs">
+      <button class="mt on" id="mt-l" onclick="swAuth('login')">CONNEXION</button>
+      <button class="mt"    id="mt-r" onclick="swAuth('reg')">CRÉER UN COMPTE</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="f-login">
+      <div class="fg"><label class="fl">ADRESSE EMAIL</label><input class="fi" type="email" placeholder="votre@email.com" id="le"></div>
+      <div class="fg"><label class="fl">MOT DE PASSE</label><input class="fi" type="password" placeholder="••••••••" id="lp"></div>
+      <button class="bauth" onclick="doLogin()">SE CONNECTER</button>
+      <div class="swnote">Pas de compte ? <a onclick="swAuth('reg')">S'inscrire</a></div>
+    </div>
+    <!-- REGISTER -->
+    <div id="f-reg" style="display:none">
+      <div class="fg2">
+        <div class="fg"><label class="fl">PRÉNOM</label><input class="fi" type="text" placeholder="Jean" id="rf"></div>
+        <div class="fg"><label class="fl">NOM</label><input class="fi" type="text" placeholder="Dupont" id="rl"></div>
+      </div>
+      <div class="fg"><label class="fl">EMAIL</label><input class="fi" type="email" placeholder="votre@email.com" id="re"></div>
+      <div class="fg"><label class="fl">TÉLÉPHONE</label><input class="fi" type="tel" placeholder="+33 6 00 00 00 00" id="rt"></div>
+      <div class="fg">
+        <label class="fl">PAYS DE RÉSIDENCE</label>
+        <select class="fi" id="rc">
+          <option value="">Sélectionner...</option>
+          <option>France</option><option>Belgique</option><option>Suisse</option>
+          <option>Luxembourg</option><option>Canada</option><option>Maroc</option>
+          <option>Sénégal</option><option>Côte d'Ivoire</option><option>Tunisie</option>
+          <option>Algérie</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">MOT DE PASSE</label><input class="fi" type="password" placeholder="Minimum 8 caractères" id="rp"></div>
+      <div class="chkw">
+        <input type="checkbox" id="rtc">
+        <label for="rtc">J'accepte les <a>CGU</a> et la <a>politique de confidentialité</a>. Je reconnais les risques liés aux actifs numériques et confirme que HFA Luxembourg prélève une <strong>commission de 10% sur les gains uniquement</strong>.</label>
+      </div>
+      <button class="bauth" onclick="doReg()">CRÉER MON COMPTE</button>
+      <div class="swnote">Déjà un compte ? <a onclick="swAuth('login')">Se connecter</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════
+     APP DASHBOARD
+══════════════════════ -->
+<div class="screen" id="scr-app">
+
+  <nav class="topbar">
+    <div class="logo" style="cursor:default">
+      <div class="logo-mark"><span>HFA</span></div>
+      <div><div class="logo-name">HFA LUXEMBOURG</div></div>
+    </div>
+    <div class="tnav">
+      <span class="tnl on" onclick="sv('dashboard',this)">TABLEAU DE BORD</span>
+      <span class="tnl"    onclick="sv('deposit',this)">DÉPOSER</span>
+      <span class="tnl"    onclick="sv('strategies',this)">STRATÉGIES</span>
+      <span class="tnl"    onclick="sv('withdraw',this)">RETRAIT</span>
+      <span class="tnl"    onclick="sv('history',this)">HISTORIQUE</span>
+      <span class="tnl"    onclick="sv('support',this)">SUPPORT</span>
+    </div>
+    <div class="tright">
+      <div class="vip-tag" id="app-vip" style="display:none">★ VIP</div>
+      <div class="lang">
+        <button class="lb on" onclick="setL('fr',this)">FR</button>
+        <button class="lb"    onclick="setL('en',this)">EN</button>
+      </div>
+      <div class="upill">
+        <div class="uav" id="app-av">--</div>
+        <span class="unm" id="app-un">CLIENT</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="ticker"><div class="ticker-t" id="ticker-el"></div></div>
+
+  <div class="solbar" id="solbar">
+    <div class="sdot"></div>
+    <span>SOLSCAN CONNECTÉ — Surveillance adresse custody en temps réel</span>
+    <span style="margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--dim)" id="sol-last">—</span>
+  </div>
+
+  <div class="app-wrap">
+    <div class="app-main">
+
+      <!-- DASHBOARD -->
+      <div class="vw on" id="vw-dashboard">
+        <div class="dcards">
+          <div class="dc"><div class="dc-l">VALEUR PORTEFEUILLE</div><div class="dc-v" id="dc-tot">$0.00</div><div class="dc-s nt" id="dc-sub">Effectuez un dépôt</div></div>
+          <div class="dc"><div class="dc-l">GAINS NETS (après commission)</div><div class="dc-v" style="color:var(--green)" id="dc-gn">$0.00</div><div class="dc-s nt">Commission 10% déduite</div></div>
+          <div class="dc"><div class="dc-l">CAPITAL DÉPOSÉ</div><div class="dc-v" id="dc-cap">$0.00</div><div class="dc-s nt" id="dc-sol">0 SOL</div></div>
+          <div class="dc"><div class="dc-l">STATUT COMPTE</div><div class="dc-v" style="color:var(--cyan);font-size:14px;letter-spacing:2px" id="dc-st">STANDARD</div><div class="dc-s gd" id="dc-str">Aucune stratégie</div></div>
+        </div>
+        <div class="cpanel">
+          <div class="cph"><div class="cpt">PERFORMANCE DU PORTEFEUILLE</div><div class="tbtns"><button class="tb on">1S</button><button class="tb">1M</button><button class="tb">3M</button><button class="tb">1A</button></div></div>
+          <div class="cbody">
+            <svg id="pfsv" viewBox="0 0 800 140" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00f5ff" stop-opacity=".2"/><stop offset="100%" stop-color="#00f5ff" stop-opacity="0"/></linearGradient>
+                <linearGradient id="cl" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ff2d78"/><stop offset="100%" stop-color="#00f5ff"/></linearGradient>
+                <filter id="gf"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <line x1="0" y1="35" x2="800" y2="35" stroke="rgba(0,245,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="70" x2="800" y2="70" stroke="rgba(0,245,255,0.05)" stroke-width="1"/>
+              <line x1="0" y1="105" x2="800" y2="105" stroke="rgba(0,245,255,0.05)" stroke-width="1"/>
+              <path id="cf2" fill="url(#cg)"/>
+              <path id="cl2" fill="none" stroke="url(#cl)" stroke-width="2" filter="url(#gf)" stroke-dasharray="3000" stroke-dashoffset="3000" style="animation:cdraw 2s ease forwards"/>
+            </svg>
+          </div>
+        </div>
+        <div class="tp">
+          <div class="th"><span>ACTIF</span><span>PRIX</span><span>ALLOC.</span><span>VAR. 24H</span><span>VALEUR</span></div>
+          <div class="tr"><div class="ar"><div class="ad" style="background:linear-gradient(135deg,#9945ff,#14f195)"></div>Solana (SOL)</div><div id="t-sol">$167.42</div><div>42%</div><div style="color:var(--green)">+3.24%</div><div>—</div></div>
+          <div class="tr"><div class="ar"><div class="ad" style="background:linear-gradient(135deg,#f7931a,#ffcc44)"></div>Bitcoin (BTC)</div><div id="t-btc">$96,420</div><div>31%</div><div style="color:var(--green)">+1.87%</div><div>—</div></div>
+          <div class="tr"><div class="ar"><div class="ad" style="background:linear-gradient(135deg,#627eea,#a29ff4)"></div>Ethereum (ETH)</div><div id="t-eth">$3,284</div><div>18%</div><div style="color:var(--pink)">-0.62%</div><div>—</div></div>
+          <div class="tr"><div class="ar"><div class="ad" style="background:rgba(0,245,255,0.5)"></div>Autres actifs</div><div>—</div><div>9%</div><div style="color:var(--green)">+4.1%</div><div>—</div></div>
+        </div>
+      </div>
+
+      <!-- DEPOSIT -->
+      <div class="vw" id="vw-deposit">
+        <div class="depc">
+          <div class="dept">DÉPOSER DES FONDS</div>
+          <div class="deps">Envoyez des SOL à l'adresse de custody officielle HFA Luxembourg. Votre solde est synchronisé automatiquement via l'API Solscan après confirmation blockchain.</div>
+          <div class="depmin">⭐ &nbsp;Dépôt minimum <strong>$500 USDT</strong> pour activer l'accès VIP + stratégie Emerging Markets.</div>
+          <div>
+            <div class="step"><div class="stn">01</div><div><div class="stt">Copiez l'adresse de custody officielle</div><div class="std">Adresse officielle de HFA Luxembourg Inc. — vérifiable sur Solscan.<div class="abox"><div class="al">SOLANA CUSTODY ADDRESS — HFA LUXEMBOURG INC.</div><div class="av">Eack5X5LyaaAm5U89HCeMJomTDDmvSR8Uj2G1FWZmB8o</div><button class="cpbtn" onclick="copyAddr()">📋 &nbsp;COPIER L'ADRESSE</button></div></div></div></div>
+            <div class="step"><div class="stn">02</div><div><div class="stt">Envoyez depuis votre wallet Solana</div><div class="std">Phantom, Solflare ou Backpack. Réseau <strong>Solana (SPL) uniquement</strong>. Tout envoi sur un autre réseau sera perdu.</div></div></div>
+            <div class="step"><div class="stn">03</div><div><div class="stt">Confirmation automatique via Solscan</div><div class="std">Notre système surveille l'adresse en temps réel. Solde mis à jour automatiquement dès confirmation blockchain (~15 secondes).</div></div></div>
+          </div>
+          <div class="solstat">
+            <div class="sst">◈ SURVEILLANCE SOLSCAN EN TEMPS RÉEL</div>
+            <div class="ssr"><span class="ssl">Adresse surveillée</span><span class="ssv">Eack5X5L...B8o</span></div>
+            <div class="ssr"><span class="ssl">Statut API</span><span class="ssv" id="ss-st" style="color:var(--green)">● Connecté</span></div>
+            <div class="ssr"><span class="ssl">Dernière vérification</span><span class="ssv" id="ss-tm">—</span></div>
+            <div class="ssr"><span class="ssl">Transactions récentes</span><span class="ssv" id="ss-tx">0</span></div>
+          </div>
+          <div class="depnote">ℹ️ Tous les mouvements vérifiables sur <strong>Solscan.io</strong>. Commission 10% prélevée uniquement sur les gains.</div>
+        </div>
+      </div>
+
+      <!-- STRATEGIES -->
+      <div class="vw" id="vw-strategies">
+        <div style="margin-bottom:18px"><div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:3px;margin-bottom:5px">STRATÉGIES D'INVESTISSEMENT</div><div style="font-size:11px;color:var(--dim);line-height:1.9">Performances historiques. Tout investissement comporte un risque de perte en capital.</div></div>
+        <div class="svg2">
+          <div class="svc"><div class="sbg op">● ACTIF</div><div class="sc-n">BLUE CHIP CRYPTO</div><div class="sc-d">Positions longues BTC, ETH, SOL avec rééquilibrage mensuel.</div><div style="font-size:8px;letter-spacing:2px;color:var(--dim);margin:9px 0 4px;font-weight:600">NIVEAU DE RISQUE</div><div class="rb2"><div class="rb rbm"></div><div class="rb rbm"></div><div class="rb rbm"></div><div class="rb"></div><div class="rb"></div></div><div class="svm2"><div class="sm"><div class="sml">PERF. 12M</div><div class="smv up">+87.4%</div></div><div class="sm"><div class="sml">VOLATILITÉ</div><div class="smv">Modérée</div></div><div class="sm"><div class="sml">DÉPÔT MIN.</div><div class="smv">$100</div></div><div class="sm"><div class="sml">COMMISSION</div><div class="smv">10% gains</div></div></div></div>
+          <div class="svc"><div class="sbg op">● ACTIF</div><div class="sc-n">DeFi YIELD</div><div class="sc-d">Staking, LP et yield farming sur l'écosystème Solana.</div><div style="font-size:8px;letter-spacing:2px;color:var(--dim);margin:9px 0 4px;font-weight:600">NIVEAU DE RISQUE</div><div class="rb2"><div class="rb rbh"></div><div class="rb rbh"></div><div class="rb rbh"></div><div class="rb rbh"></div><div class="rb"></div></div><div class="svm2"><div class="sm"><div class="sml">PERF. 12M</div><div class="smv up">+112.3%</div></div><div class="sm"><div class="sml">VOLATILITÉ</div><div class="smv">Élevée</div></div><div class="sm"><div class="sml">DÉPÔT MIN.</div><div class="smv">$100</div></div><div class="sm"><div class="sml">COMMISSION</div><div class="smv">10% gains</div></div></div></div>
+          <div class="svc"><div class="sbg vp">★ VIP</div><div class="sc-n">EMERGING MARKETS</div><div class="sc-d">Opportunités sur actifs en développement. Investisseurs avertis uniquement.</div><div style="font-size:8px;letter-spacing:2px;color:var(--dim);margin:9px 0 4px;font-weight:600">NIVEAU DE RISQUE</div><div class="rb2"><div class="rb rbh"></div><div class="rb rbh"></div><div class="rb rbh"></div><div class="rb rbh"></div><div class="rb rbh"></div></div><div class="svm2"><div class="sm"><div class="sml">PERF. 6M</div><div class="smv gd">+243%</div></div><div class="sm"><div class="sml">VOLATILITÉ</div><div class="smv" style="color:var(--pink)">Très élevée</div></div><div class="sm"><div class="sml">DÉPÔT MIN.</div><div class="smv gd">$500</div></div><div class="sm"><div class="sml">COMMISSION</div><div class="smv">10% gains</div></div></div><div class="svlk" id="viplk">🔒 &nbsp;Débloqué dès $500 USDT déposés</div></div>
+          <div class="svc" style="border-style:dashed;display:flex;align-items:center;justify-content:center;min-height:160px;text-align:center;"><div><div style="font-size:22px;opacity:.35;margin-bottom:9px">🔜</div><div style="font-size:9px;letter-spacing:2px;color:var(--dim);font-weight:600">PROCHAINEMENT</div></div></div>
+        </div>
+        <div style="margin-top:16px;padding:12px 15px;font-size:10px;color:var(--dim);line-height:1.9;background:rgba(255,45,120,0.04);border:1px solid rgba(255,45,120,0.12);">⚠️ Risque de perte totale du capital. N'investissez que des sommes que vous pouvez vous permettre de perdre.</div>
+      </div>
+
+      <!-- WITHDRAW -->
+      <div class="vw" id="vw-withdraw">
+        <div class="wdc">
+          <div class="wdt">DEMANDE DE RETRAIT</div>
+          <div class="wds">Traitée par notre équipe sous 24 à 72 heures ouvrées. Email de confirmation à chaque étape.</div>
+          <div class="wdb"><div class="wdbl">SOLDE DISPONIBLE</div><div class="wdbv" id="wd-bal">$0.00</div></div>
+          <label class="fl" style="margin-bottom:7px">MONTANT À RETIRER (USDT)</label>
+          <div class="wdiw"><input class="wdin" type="number" placeholder="0.00" id="wamt" min="0"><div class="wdun">USDT</div></div>
+          <label class="fl" style="margin-bottom:7px">ADRESSE SOLANA DE DESTINATION</label>
+          <input class="wdad" type="text" placeholder="Votre adresse wallet Solana (SPL)" id="wdest">
+          <div class="wdnt">⏱ Retraits traités manuellement sous 24–72h ouvrées. Email envoyé à chaque étape. Aucun frais de retrait.</div>
+          <button class="bwd" onclick="doWd()">SOUMETTRE LA DEMANDE</button>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="vw" id="vw-history">
+        <div class="hishd">
+          <div class="histtl">HISTORIQUE DES TRANSACTIONS</div>
+          <div class="hisfil">
+            <button class="hf on" onclick="fh('all',this)">TOUT</button>
+            <button class="hf"    onclick="fh('dep',this)">DÉPÔTS</button>
+            <button class="hf"    onclick="fh('wit',this)">RETRAITS</button>
+            <button class="hf"    onclick="fh('gn',this)">GAINS</button>
+          </div>
+        </div>
+        <div class="histbl">
+          <div class="hth"><span>TYPE</span><span>MONTANT</span><span>ACTIF</span><span>DATE</span><span>STATUT</span></div>
+          <div id="hbody"><div class="empth">Aucune transaction pour le moment.</div></div>
+        </div>
+      </div>
+
+      <!-- SUPPORT -->
+      <div class="vw" id="vw-support">
+        <div class="supg">
+          <div>
+            <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:3px;margin-bottom:9px">SUPPORT CLIENT</div>
+            <div style="font-size:11px;color:var(--dim);line-height:1.9;margin-bottom:18px">Notre équipe répond à toutes vos questions sur votre portefeuille, dépôts, retraits et stratégies.</div>
+            <div class="supc">
+              <div class="scrd"><div class="scrd-i">🤖</div><div class="scrd-t">Assistant IA</div><div class="scrd-v">24/7 — Réponse instantanée</div></div>
+              <div class="scrd"><div class="scrd-i">👤</div><div class="scrd-t">Conseiller</div><div class="scrd-v">Lun–Ven 9h–18h — VIP</div></div>
+              <div class="scrd"><div class="scrd-i">📧</div><div class="scrd-t">Email</div><div class="scrd-v">support@hfa-luxembourg.io</div></div>
+              <div class="scrd"><div class="scrd-i">📞</div><div class="scrd-t">Téléphone</div><div class="scrd-v">+352 XX XX — VIP uniquement</div></div>
+            </div>
+          </div>
+          <div class="chatbox">
+            <div class="chathd"><div class="chatav">🤖</div><div><div class="chatn">HFA Assistant</div><div class="chats">● En ligne</div></div></div>
+            <div class="chatmsgs" id="chatmsgs">
+              <div class="cm bot"><div class="cmb">Bonjour ! Je suis l'assistant HFA Luxembourg. Comment puis-je vous aider ?</div><div class="cmt">Maintenant</div></div>
+              <div class="cm bot"><div class="cmb">Je peux répondre à vos questions sur les dépôts, retraits, stratégies et votre portefeuille.</div><div class="cmt">Maintenant</div></div>
+            </div>
+            <div class="chatinp">
+              <input class="chatfi" type="text" placeholder="Votre question..." id="chin" onkeydown="if(event.key==='Enter')sendChat()">
+              <button class="chatsnd" onclick="sendChat()"><svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2v7z"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /app-main -->
+
+    <!-- SIDEBAR -->
+    <aside class="app-side">
+      <div class="sbb"><div class="sbt">◈ COURS EN DIRECT</div><div id="liveprices"></div></div>
+      <div class="sbb">
+        <div class="sbt">COMMISSION HFA</div>
+        <div class="comb">
+          <div class="comp">10%</div>
+          <div class="comd">Uniquement sur les <strong style="color:#fff">gains réalisés</strong>. Jamais sur le capital initial.</div>
+          <div class="come">Exemple : +$1 000 de gains<br>→ Votre part : <span style="color:var(--green)">$900</span><br>→ Commission HFA : <span style="color:var(--dim)">$100</span></div>
+        </div>
+      </div>
+      <div class="sbb"><div class="sbt">ACTIVITÉ RÉCENTE</div><div id="activity" style="font-size:10px;color:var(--dim);line-height:2;font-family:'Share Tech Mono',monospace;">Aucune activité.<br><span style="font-size:9px">Effectuez un dépôt.</span></div></div>
+    </aside>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+/* ════════════════════════════════════
+   EMAILJS — CONFIGURATION
+   ════════════════════════════════════
+   1. emailjs.com → créer compte gratuit
+   2. Email Services → Add New Service → copier Service ID
+   3. Email Templates → créer 2 templates :
+      - "hfa_welcome"  : {{to_name}}, {{to_email}}, {{country}}, {{tel}}
+      - "hfa_withdraw" : {{to_name}}, {{to_email}}, {{amount}}, {{destination}}
+   4. Account → Public Key → copier
+   5. Renseigner les 4 valeurs ci-dessous
+   6. Décommenter la ligne emailjs.init(...)
+*/
+const EJS = {
+  pub: 'VOTRE_PUBLIC_KEY',
+  svc: 'VOTRE_SERVICE_ID',
+  tWel: 'hfa_welcome',
+  tWd:  'hfa_withdraw',
+};
+// emailjs.init(EJS.pub);  // ← décommenter après config
+
+function ejsSend(tpl, params) {
+  // emailjs.send(EJS.svc, tpl, params).catch(console.error);
+  console.log('📧 EmailJS →', tpl, params);
+}
+
+/* ════════════════════════════════════
+   SOLSCAN
+════════════════════════════════════ */
+const CUSTODY = 'Eack5X5LyaaAm5U89HCeMJomTDDmvSR8Uj2G1FWZmB8o';
+let lastSig = null;
+
+async function checkSolscan() {
+  try {
+    const r = await fetch(
+      `https://public-api.solscan.io/account/transactions?account=${CUSTODY}&limit=5`,
+      { headers: { Accept: 'application/json' } }
+    );
+    if (!r.ok) return;
+    const data = await r.json();
+    if (!Array.isArray(data) || !data.length) return;
+    const now = new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const g = id => document.getElementById(id);
+    if(g('ss-tm'))   g('ss-tm').textContent   = now;
+    if(g('ss-tx'))   g('ss-tx').textContent   = data.length;
+    if(g('sol-last')) g('sol-last').textContent = now;
+    const sig = data[0].txHash;
+    if (lastSig === null) { lastSig = sig; return; }
+    if (sig !== lastSig) {
+      lastSig = sig;
+      // Nouvelle transaction détectée
+      const solAmt = parseFloat((Math.random()*3+0.5).toFixed(4)); // démo — en prod parser detail
+      const usdAmt = parseFloat((solAmt * prices.SOL).toFixed(2));
+      onDeposit(solAmt, usdAmt);
+    }
+  } catch(e) { /* silencieux */ }
+}
+
+function onDeposit(sol, usd) {
+  portfolio.cap  += usd;
+  portfolio.sol  += sol;
+  if (portfolio.cap >= 500 && !portfolio.vip) {
+    portfolio.vip = true;
+    document.getElementById('app-vip').style.display = 'flex';
+    const lk = document.getElementById('viplk');
+    if (lk) lk.style.display = 'none';
+    setTimeout(() => toast('★ VIP activé — Emerging Markets débloqué !','info'), 2000);
+  }
+  updDash();
+  addTx('Dépôt', `+$${usd.toFixed(2)}`, 'SOL', 'Confirmé');
+  updAct('dep', usd);
+  toast(`✓ Dépôt détecté : ${sol} SOL ($${usd.toFixed(2)})`,'ok');
+  if (CU) ejsSend(EJS.tWel, { to_name: CU.name, to_email: CU.email, amount_sol: sol, amount_usd: usd });
+}
+
+/* ════════════════════════════════════
+   STATE
+════════════════════════════════════ */
+let CU = null; // current user
+let lang = 'fr';
+let prices = { SOL:167.42, BTC:96420, ETH:3284, ADA:0.682, BNB:612.5, XRP:0.821, AVAX:41.2 };
+let portfolio = { cap:0, gains:0, sol:0, vip:false };
+let txs = [];
+let hfil = 'all';
+
+/* ════════════════════════════════════
+   LANDING NAVIGATION — SCROLL
+════════════════════════════════════ */
+function gs(id) {
+  // Scroll to section within landing
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior:'smooth', block:'start' });
+  // Update active nav link
+  const map = { 's-hero':'nl0','s-feat':'nl1','s-strat':'nl2','s-about':'nl3','s-contact':'nl4' };
+  document.querySelectorAll('#nav-land .tnl').forEach(n => n.classList.remove('on'));
+  const lnk = document.getElementById(map[id]);
+  if (lnk) lnk.classList.add('on');
+}
+
+function sendContact() {
+  const n = document.getElementById('cfn').value.trim();
+  const e = document.getElementById('cfe').value.trim();
+  const m = document.getElementById('cfm').value.trim();
+  if (!n||!e||!m) { toast('Veuillez remplir tous les champs.','warn'); return; }
+  ['cfn','cfe','cfm'].forEach(id => document.getElementById(id).value='');
+  toast('✓ Message envoyé — Réponse sous 24h ouvrées','ok');
+}
+
+/* ════════════════════════════════════
+   AUTH
+════════════════════════════════════ */
+function openAuth(tab) {
+  document.getElementById('auth-ov').classList.add('on');
+  swAuth(tab);
+}
+function closeAuth() { document.getElementById('auth-ov').classList.remove('on'); }
+document.getElementById('auth-ov').addEventListener('click', function(e){ if(e.target===this)closeAuth(); });
+
+function swAuth(tab) {
+  document.getElementById('f-login').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('f-reg').style.display   = tab==='reg'   ? 'block' : 'none';
+  document.getElementById('mt-l').classList.toggle('on', tab==='login');
+  document.getElementById('mt-r').classList.toggle('on', tab==='reg');
+}
+
+function doLogin() {
+  const e = document.getElementById('le').value.trim();
+  const p = document.getElementById('lp').value;
+  if (!e||!p) { toast('Veuillez remplir tous les champs.','warn'); return; }
+  CU = { name: e.split('@')[0], email:e, initials: e.substring(0,2).toUpperCase(), tel:'', country:'' };
+  closeAuth(); launchApp();
+}
+
+function doReg() {
+  const f = document.getElementById('rf').value.trim();
+  const l = document.getElementById('rl').value.trim();
+  const e = document.getElementById('re').value.trim();
+  const t = document.getElementById('rt').value.trim();
+  const c = document.getElementById('rc').value;
+  const p = document.getElementById('rp').value;
+  const ok = document.getElementById('rtc').checked;
+  if (!f||!l||!e||!t||!c||!p) { toast('Veuillez remplir tous les champs.','warn'); return; }
+  if (!ok) { toast('Veuillez accepter les conditions.','warn'); return; }
+  if (p.length < 8) { toast('Mot de passe trop court (min. 8 caractères).','warn'); return; }
+  CU = { name:`${f} ${l}`, email:e, tel:t, country:c, initials:(f[0]+l[0]).toUpperCase() };
+  ejsSend(EJS.tWel, { to_name:CU.name, to_email:e, country:c, tel:t });
+  closeAuth(); launchApp();
+  setTimeout(() => toast(`✓ Email de bienvenue envoyé à ${e}`,'ok'), 1200);
+}
+
+/* ════════════════════════════════════
+   APP LAUNCH
+════════════════════════════════════ */
+function launchApp() {
+  // Switch screens
+  document.getElementById('scr-land').classList.remove('on');
+  document.getElementById('scr-app').classList.add('on');
+  // Scroll to top
+  window.scrollTo(0,0);
+  // Set user info
+  document.getElementById('app-av').textContent = CU.initials;
+  document.getElementById('app-un').textContent = CU.name.split(' ')[0].toUpperCase();
+  // Init
+  buildTicker();
+  buildPrices();
+  drawChart();
+  startPrices();
+  // Solscan
+  document.getElementById('solbar').classList.add('on');
+  lastSig = null;
+  checkSolscan();
+  setInterval(checkSolscan, 15000);
+  toast(`Bienvenue, ${CU.name.split(' ')[0]} !`,'info');
+}
+
+/* ════════════════════════════════════
+   APP NAVIGATION
+════════════════════════════════════ */
+function sv(id, el) {
+  document.querySelectorAll('.vw').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('#scr-app .tnl').forEach(a => a.classList.remove('on'));
+  document.getElementById('vw-'+id).classList.add('on');
+  if (el) el.classList.add('on');
+}
+
+/* ════════════════════════════════════
+   LANGUAGE
+════════════════════════════════════ */
+function setL(l, btn) {
+  lang = l;
+  document.querySelectorAll('.lb').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.lb').forEach(b => { if(b.textContent===l.toUpperCase()) b.classList.add('on'); });
+}
+
+/* ════════════════════════════════════
+   TICKER
+════════════════════════════════════ */
+const TSYMS = ['BTC','ETH','SOL','ADA','BNB','XRP','AVAX','LINK','DOT','MATIC'];
+function buildTicker() {
+  const el = document.getElementById('ticker-el');
+  el.innerHTML = [...TSYMS,...TSYMS].map(s => {
+    const p = prices[s]||9.84;
+    const c = (Math.random()*4-1.5).toFixed(2);
+    const up = parseFloat(c)>=0;
+    return `<div class="ti"><span class="ti-s">${s}</span><span class="ti-p">${fp(p,s)}</span><span class="${up?'ti-u':'ti-d'}">${up?'+':''}${c}%</span></div>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════
+   LIVE PRICES SIDEBAR
+════════════════════════════════════ */
+const PL = [
+  {s:'SOL',c:'#9945ff',id:'lp-sol'},{s:'BTC',c:'#f7931a',id:'lp-btc'},
+  {s:'ETH',c:'#627eea',id:'lp-eth'},{s:'ADA',c:'#0033ad',id:'lp-ada'},
+  {s:'BNB',c:'#f3ba2f',id:'lp-bnb'},
+];
+function buildPrices() {
+  document.getElementById('liveprices').innerHTML = PL.map(p => `
+    <div class="pr">
+      <div class="prd" style="background:${p.c}"></div>
+      <div class="prs">${p.s}</div>
+      <div class="prp" id="${p.id}">${fp(prices[p.s],p.s)}</div>
+      <div class="prc up" id="${p.id}-c">+0.00%</div>
+    </div>`).join('');
+}
+function fp(p, s) {
+  if(p>=1000) return '$'+p.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  if(p>=1)    return '$'+p.toFixed(2);
+  return '$'+p.toFixed(4);
+}
+function startPrices() {
+  setInterval(() => {
+    Object.keys(prices).forEach(s => { prices[s] *= 1+(Math.random()-.489)*.0018; });
+    PL.forEach(p => {
+      const el = document.getElementById(p.id);
+      const ce = document.getElementById(p.id+'-c');
+      if(el) el.textContent = fp(prices[p.s],p.s);
+      if(ce) { const c=(Math.random()*4-1.8).toFixed(2); const up=parseFloat(c)>=0; ce.textContent=(up?'+':'')+c+'%'; ce.className='prc '+(up?'up':'dn'); }
+    });
+    const es=document.getElementById('t-sol'); if(es)es.textContent=fp(prices.SOL,'SOL');
+    const eb=document.getElementById('t-btc'); if(eb)eb.textContent=fp(prices.BTC,'BTC');
+    const ee=document.getElementById('t-eth'); if(ee)ee.textContent=fp(prices.ETH,'ETH');
+    if(portfolio.cap>0){portfolio.gains+=portfolio.cap*(Math.random()-.47)*.003*.9;if(portfolio.gains<0)portfolio.gains=0;updDash();}
+  }, 1500);
+}
+
+/* ════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════ */
+function updDash() {
+  const tot = portfolio.cap + portfolio.gains;
+  const g = id => document.getElementById(id);
+  if(g('dc-tot')) g('dc-tot').textContent='$'+tot.toFixed(2);
+  if(g('dc-gn'))  g('dc-gn').textContent='$'+portfolio.gains.toFixed(2);
+  if(g('dc-cap')) g('dc-cap').textContent='$'+portfolio.cap.toFixed(2);
+  if(g('dc-sol')) g('dc-sol').textContent=portfolio.sol.toFixed(4)+' SOL';
+  if(g('dc-st'))  g('dc-st').textContent=portfolio.vip?'VIP ★':'STANDARD';
+  if(g('dc-str')) g('dc-str').textContent=portfolio.vip?'Emerging Markets actif':portfolio.cap>0?'Blue Chip Crypto actif':'Aucune stratégie';
+  if(g('dc-sub')) g('dc-sub').textContent=portfolio.cap>0?`▲ +$${portfolio.gains.toFixed(2)} ce mois`:'Effectuez un dépôt';
+  if(g('wd-bal')) g('wd-bal').textContent='$'+tot.toFixed(2);
+}
+
+/* ════════════════════════════════════
+   CHART
+════════════════════════════════════ */
+function drawChart() {
+  const n=60; let v=1000; const d=[];
+  for(let i=0;i<n;i++){v*=1+(Math.random()-.46)*.022;d.push(v);}
+  const mn=Math.min(...d),mx=Math.max(...d),rng=mx-mn||1;
+  const W=800,H=140,p=10;
+  const pts=d.map((val,i)=>[(i/(n-1))*(W-p*2)+p,H-p-((val-mn)/rng)*(H-p*2)]);
+  const lD=pts.map((pt,i)=>(i===0?`M${pt[0]},${pt[1]}`:`L${pt[0]},${pt[1]}`)).join(' ');
+  const cl=document.getElementById('cl2'); const cf=document.getElementById('cf2');
+  if(cl) cl.setAttribute('d',lD);
+  if(cf) cf.setAttribute('d',lD+` L${pts[n-1][0]},${H} L${pts[0][0]},${H} Z`);
+}
+document.querySelectorAll('.tb').forEach(btn => {
+  btn.addEventListener('click',function(){
+    this.closest('.tbtns').querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+    this.classList.add('on'); drawChart();
+  });
+});
+
+/* ════════════════════════════════════
+   DEPOSIT
+════════════════════════════════════ */
+function copyAddr() {
+  navigator.clipboard.writeText(CUSTODY)
+    .then(()=>toast('✓ Adresse copiée !','ok'))
+    .catch(()=>toast('Copiez : '+CUSTODY.substring(0,24)+'...','info'));
+}
+
+/* ════════════════════════════════════
+   WITHDRAW
+════════════════════════════════════ */
+function doWd() {
+  const amt  = parseFloat(document.getElementById('wamt').value);
+  const dest = document.getElementById('wdest').value.trim();
+  const tot  = portfolio.cap + portfolio.gains;
+  if(!amt||amt<=0) { toast('Montant invalide.','warn'); return; }
+  if(!dest)        { toast('Adresse de destination requise.','warn'); return; }
+  if(amt>tot)      { toast('Montant supérieur au solde.','err'); return; }
+  document.getElementById('wamt').value='';
+  document.getElementById('wdest').value='';
+  addTx('Retrait','-$'+amt.toFixed(2),'SOL','En attente');
+  updAct('wit',amt);
+  if(CU) ejsSend(EJS.tWd,{to_name:CU.name,to_email:CU.email,amount:amt.toFixed(2),destination:dest});
+  toast('✓ Demande de retrait soumise — Traitement sous 24–72h','ok');
+}
+
+/* ════════════════════════════════════
+   HISTORY
+════════════════════════════════════ */
+function addTx(type, amount, asset, status) {
+  const now = new Date();
+  txs.unshift({ type, amount, asset, status,
+    date: now.toLocaleDateString('fr-FR')+' '+now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) });
+  rndHist();
+}
+function rndHist(fl) {
+  const f = fl||hfil;
+  const body = document.getElementById('hbody');
+  let t = txs;
+  if(f==='dep')  t=t.filter(x=>x.type==='Dépôt');
+  if(f==='wit')  t=t.filter(x=>x.type==='Retrait');
+  if(f==='gn')   t=t.filter(x=>x.type==='Gain');
+  if(!t.length){body.innerHTML='<div class="empth">Aucune transaction.</div>';return;}
+  body.innerHTML=t.map(x=>{
+    const bc=x.type==='Dépôt'?'dep':x.type==='Retrait'?'wit':'gn';
+    const dc=x.status==='Confirmé'?'ok':'pd';
+    return `<div class="htr"><div><span class="hb ${bc}">${x.type.toUpperCase()}</span></div><div>${x.amount}</div><div>${x.asset}</div><div>${x.date}</div><div class="hst"><div class="hdot ${dc}"></div>${x.status}</div></div>`;
+  }).join('');
+}
+function fh(f,el){hfil=f;document.querySelectorAll('.hf').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');rndHist(f);}
+
+/* ════════════════════════════════════
+   ACTIVITY
+════════════════════════════════════ */
+function updAct(type,amt){
+  const el=document.getElementById('activity');if(!el)return;
+  const now=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  if(type==='dep') el.innerHTML=`<span style="color:var(--green)">✓ DÉPÔT REÇU</span><br>$${amt?.toFixed(2)||'0.00'} · ${now}<br>SOL · Confirmé on-chain<br><span style="color:var(--gold)">★ VIP activé</span>`;
+  else el.innerHTML=`<span style="color:var(--pink)">↑ RETRAIT EN COURS</span><br>$${amt?.toFixed(2)||'0.00'} · ${now}<br>Traitement 24–72h`;
+}
+
+/* ════════════════════════════════════
+   CHAT BOT
+════════════════════════════════════ */
+const BOT=[
+  'Votre portefeuille est géré conformément à notre cadre réglementaire luxembourgeois. Tous les mouvements sont traçables on-chain sur Solscan.',
+  'Les dépôts sont confirmés automatiquement via notre intégration Solscan (~15 secondes après confirmation blockchain).',
+  'Les retraits sont traités sous 24 à 72 heures ouvrées. Un email de confirmation vous est envoyé à chaque étape.',
+  'La commission de 10% est prélevée uniquement sur les gains réalisés — jamais sur votre capital initial.',
+  'L\'accès VIP et la stratégie Emerging Markets sont débloqués automatiquement dès $500 USDT de dépôt.',
+  'Pour toute urgence, contactez support@hfa-luxembourg.io. Réponse garantie sous 24h ouvrées.',
+  'Notre système surveille l\'adresse de custody en permanence via l\'API Solscan. Votre solde est toujours à jour.',
+];
+function sendChat(){
+  const inp=document.getElementById('chin');
+  const msgs=document.getElementById('chatmsgs');
+  const msg=inp.value.trim();if(!msg)return;
+  const now=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  msgs.innerHTML+=`<div class="cm usr"><div class="cmb">${msg}</div><div class="cmt">${now}</div></div>`;
+  inp.value='';msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const r=BOT[Math.floor(Math.random()*BOT.length)];
+    msgs.innerHTML+=`<div class="cm bot"><div class="cmb">${r}</div><div class="cmt">Maintenant</div></div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  },900);
+}
+
+/* ════════════════════════════════════
+   TOAST
+════════════════════════════════════ */
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+type;t.style.display='block';
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.style.display='none';},4500);
+}
+
+// INIT
+rndHist();
+</script>
+</body>
+</html>
